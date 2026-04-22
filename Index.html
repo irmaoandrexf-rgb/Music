@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player de Música Multi-faixas Profissional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .add-track-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .add-track-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tracks-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(450px, 1fr));
+            gap: 20px;
+        }
+
+        .track {
+            background: rgba(30,30,40,0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .track:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .track-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .track-title {
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .remove-track {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: background 0.2s;
+        }
+
+        .remove-track:hover {
+            background: #ff6b81;
+        }
+
+        .file-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .file-input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .file-input::-webkit-file-upload-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .playlist-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .playlist-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .playlist-container {
+            margin-top: 10px;
+            margin-bottom: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .playlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(102,126,234,0.3);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .playlist-header:hover {
+            background: rgba(102,126,234,0.5);
+        }
+
+        .playlist-title {
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .playlist-toggle {
+            font-size: 1.2em;
+            transition: transform 0.3s;
+        }
+
+        .playlist-items {
+            max-height: 200px;
+            overflow-y: auto;
+            transition: max-height 0.3s ease;
+        }
+
+        .playlist-items.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+
+        .playlist-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .playlist-item:hover {
+            background: rgba(102,126,234,0.3);
+        }
+
+        .playlist-item.active {
+            background: rgba(102,126,234,0.5);
+            border-left: 3px solid #667eea;
+        }
+
+        .playlist-item-name {
+            flex: 1;
+            font-size: 0.85em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playlist-item-remove {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8em;
+            margin-left: 10px;
+            transition: background 0.2s;
+        }
+
+        .playlist-item-remove:hover {
+            background: #ff6b81;
+        }
+
+        .clear-playlist {
+            background: rgba(255,71,87,0.3);
+            color: #ff4757;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8em;
+            transition: all 0.2s;
+        }
+
+        .clear-playlist:hover {
+            background: rgba(255,71,87,0.5);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            background: rgba(102,126,234,0.8);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9em;
+        }
+
+        .controls button:hover {
+            background: rgba(102,126,234,1);
+            transform: scale(1.05);
+        }
+
+        .controls button:active {
+            transform: scale(0.95);
+        }
+
+        .volume-control {
+            margin-top: 10px;
+        }
+
+        .volume-control label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            color: #aaa;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #333;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: #333;
+            border-radius: 5px;
+            margin: 10px 0;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .time-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8em;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        .track-info {
+            margin-top: 10px;
+            padding: 8px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-size: 0.85em;
+        }
+
+        .loop-active {
+            background: #ff4757 !important;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .playing {
+            animation: pulse 1s ease-in-out infinite;
+        }
+
+        .empty-playlist {
+            padding: 15px;
+            text-align: center;
+            color: #aaa;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Player de Música Multi-faixas</h1>
+            <p>Gerencie múltiplas faixas de áudio profissionalmente</p>
+        </div>
+        
+        <button class="add-track-btn" onclick="addTrack()">➕ Adicionar Nova Faixa</button>
+        
+        <div id="tracks" class="tracks-container"></div>
+    </div>
+
+    <script>
+        let trackCount = 0;
+        let playlists = {}; // Armazena as playlists de cada faixa
+        let playlistStates = {}; // Armazena estado de expansão das playlists
+
+        function addTrack() {
+            trackCount++;
+            const trackId = trackCount;
+            
+            // Inicializar playlist para esta faixa
+            playlists[trackId] = [];
+            playlistStates[trackId] = true;
+            
+            const trackDiv = document.createElement('div');
+            trackDiv.className = 'track';
+            trackDiv.id = `track${trackId}`;
+            
+            trackDiv.innerHTML = `
+                <div class="track-header">
+                    <span class="track-title">🎵 Faixa ${trackId}</span>
+                    <button class="remove-track" onclick="removeTrack(${trackId})">✕</button>
+                </div>
+                
+                <div class="file-input-area">
+                    <input type="file" accept="audio/*" class="file-input" id="fileInput${trackId}" onchange="addToPlaylist(event, ${trackId})">
+                    <button class="playlist-btn" onclick="openPlaylistFile(${trackId})">📋 Playlist</button>
+                </div>
+                
+                <!-- Playlist Container -->
+                <div class="playlist-container" id="playlistContainer${trackId}">
+                    <div class="playlist-header" onclick="togglePlaylist(${trackId})">
+                        <span class="playlist-title">🎼 Playlist (${playlists[trackId].length} músicas)</span>
+                        <span class="playlist-toggle" id="playlistToggle${trackId}">▼</span>
+                    </div>
+                    <div class="playlist-items" id="playlistItems${trackId}">
+                        <div class="empty-playlist">Nenhuma música na playlist</div>
+                    </div>
+                </div>
+                
+                <audio id="audio${trackId}" onplay="onPlay(${trackId})" onpause="onPause(${trackId})" onended="onTrackEnded(${trackId})" ontimeupdate="updateProgress(${trackId})"></audio>
+                
+                <div class="progress-bar" onclick="seek(event, ${trackId})">
+                    <div class="progress-fill" id="progress${trackId}"></div>
+                </div>
+                <div class="time-info">
+                    <span id="currentTime${trackId}">0:00</span>
+                    <span id="duration${trackId}">0:00</span>
+                </div>
+                
+                <div class="controls">
+                    <button onclick="prevTrack(${trackId})" title="Música anterior">⏮ Anterior</button>
+                    <button onclick="playPause(${trackId})" id="playPauseBtn${trackId}">▶ Play</button>
+                    <button onclick="stopAudio(${trackId})">⏹ Parar</button>
+                    <button onclick="nextTrack(${trackId})" title="Próxima música">Próxima ⏭</button>
+                    <button onclick="toggleLoop(${trackId})" id="loopBtn${trackId}">🔄 Repetir</button>
+                </div>
+                
+                <div class="volume-control">
+                    <label>🔊 Volume: <span id="volumeValue${trackId}">100</span>%</label>
+                    <input type="range" min="0" max="1" step="0.01" value="1" onchange="setVolume(${trackId}, this.value)">
+                </div>
+                
+                <div class="track-info" id="trackInfo${trackId}">
+                    ℹ️ Nenhuma música carregada
+                </div>
+            `;
+            
+            document.getElementById('tracks').appendChild(trackDiv);
+            updatePlaylistUI(trackId);
+        }
+
+        function openPlaylistFile(trackId) {
+            // Criar input de múltiplos arquivos
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'audio/*';
+            input.multiple = true;
+            input.onchange = (e) => addMultipleToPlaylist(e, trackId);
+            input.click();
+        }
+
+        function addMultipleToPlaylist(event, trackId) {
+            const files = Array.from(event.target.files);
+            files.forEach(file => {
+                const url = URL.createObjectURL(file);
+                playlists[trackId].push({
+                    name: file.name,
+                    url: url,
+                    size: file.size
+                });
+            });
+            
+            // Se não há música tocando, carregar a primeira
+            const audio = document.getElementById(`audio${trackId}`);
+            if (!audio.src && playlists[trackId].length > 0) {
+                loadPlaylistTrack(trackId, 0);
+            }
+            
+            updatePlaylistUI(trackId);
+            showNotification(`${files.length} música(s) adicionada(s) à playlist da Faixa ${trackId}`);
+        }
+
+        function addToPlaylist(event, trackId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const url = URL.createObjectURL(file);
+            playlists[trackId].push({
+                name: file.name,
+                url: url,
+                size: file.size
+            });
+            
+            // Se não há música tocando, carregar a primeira
+            const audio = document.getElementById(`audio${trackId}`);
+            if (!audio.src && playlists[trackId].length > 0) {
+                loadPlaylistTrack(trackId, 0);
+            }
+            
+            updatePlaylistUI(trackId);
+            showNotification(`"${file.name}" adicionado à playlist da Faixa ${trackId}`);
+            
+            // Limpar o input para permitir adicionar o mesmo arquivo novamente
+            document.getElementById(`fileInput${trackId}`).value = '';
+        }
+
+        function loadPlaylistTrack(trackId, index) {
+            if (!playlists[trackId] || index >= playlists[trackId].length) {
+                if (index >= playlists[trackId]?.length && playlists[trackId]?.length > 0) {
+                    // Loop para o início se não estiver em repetição
+                    if (!document.getElementById(`audio${trackId}`).loop) {
+                        loadPlaylistTrack(trackId, 0);
+                    }
+                }
+                return;
+            }
+            
+            const track = playlists[trackId][index];
+            const audio = document.getElementById(`audio${trackId}`);
+            const oldSrc = audio.src;
+            audio.src = track.url;
+            if (oldSrc) URL.revokeObjectURL(oldSrc);
+            
+            // Armazenar índice atual
+            audio.dataset.currentIndex = index;
+            
+            // Atualizar informações
+            const trackInfo = document.getElementById(`trackInfo${trackId}`);
+            trackInfo.innerHTML = `🎵 ${track.name}<br>📏 ${(track.size / 1024 / 1024).toFixed(2)} MB<br>📋 Posição: ${index + 1}/${playlists[trackId].length}`;
+            
+            // Carregar metadados
+            audio.addEventListener('loadedmetadata', () => {
+                const duration = audio.duration;
+                document.getElementById(`duration${trackId}`).innerText = formatTime(duration);
+            }, { once: true });
+            
+            // Destacar item ativo na playlist
+            highlightPlaylistItem(trackId, index);
+        }
+
+        function highlightPlaylistItem(trackId, index) {
+            const items = document.querySelectorAll(`#playlistItems${trackId} .playlist-item`);
+            items.forEach((item, i) => {
+                if (i === index) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+        }
+
+        function removeFromPlaylist(trackId, index) {
+            if (confirm('Remover esta música da playlist?')) {
+                const track = playlists[trackId][index];
+                if (track && track.url) {
+                    URL.revokeObjectURL(track.url);
+                }
+                playlists[trackId].splice(index, 1);
+                
+                const audio = document.getElementById(`audio${trackId}`);
+                const currentIndex = parseInt(audio.dataset.currentIndex);
+                
+                if (playlists[trackId].length === 0) {
+                    audio.pause();
+                    audio.src = '';
+                    audio.dataset.currentIndex = -1;
+                    document.getElementById(`trackInfo${trackId}`).innerHTML = 'ℹ️ Nenhuma música carregada';
+                    document.getElementById(`duration${trackId}`).innerText = '0:00';
+                    document.getElementById(`currentTime${trackId}`).innerText = '0:00';
+                    const btn = document.getElementById(`playPauseBtn${trackId}`);
+                    if (btn) {
+                        btn.innerHTML = '▶ Play';
+                        btn.style.background = 'rgba(102,126,234,0.8)';
+                    }
+                } else if (currentIndex === index) {
+                    // Se removeu a música atual, carregar a próxima ou anterior
+                    const newIndex = Math.min(currentIndex, playlists[trackId].length - 1);
+                    loadPlaylistTrack(trackId, newIndex);
+                    audio.dataset.currentIndex = newIndex;
+                } else if (currentIndex > index) {
+                    // Ajustar índice
+                    audio.dataset.currentIndex = currentIndex - 1;
+                }
+                
+                updatePlaylistUI(trackId);
+                showNotification(`Música removida da playlist da Faixa ${trackId}`);
+            }
+        }
+
+        function clearPlaylist(trackId) {
+            if (confirm(`Limpar toda a playlist da Faixa ${trackId}?`)) {
+                playlists[trackId].forEach(track => {
+                    if (track.url) URL.revokeObjectURL(track.url);
+                });
+                playlists[trackId] = [];
+                
+                const audio = document.getElementById(`audio${trackId}`);
+                audio.pause();
+                audio.src = '';
+                audio.dataset.currentIndex = -1;
+                document.getElementById(`trackInfo${trackId}`).innerHTML = 'ℹ️ Nenhuma música carregada';
+                document.getElementById(`duration${trackId}`).innerText = '0:00';
+                document.getElementById(`currentTime${trackId}`).innerText = '0:00';
+                
+                const btn = document.getElementById(`playPauseBtn${trackId}`);
+                if (btn) {
+                    btn.innerHTML = '▶ Play';
+                    btn.style.background = 'rgba(102,126,234,0.8)';
+                }
+                
+                updatePlaylistUI(trackId);
+                showNotification(`Playlist da Faixa ${trackId} limpa`);
+            }
+        }
+
+        function updatePlaylistUI(trackId) {
+            const container = document.getElementById(`playlistItems${trackId}`);
+            const headerTitle = document.querySelector(`#playlistContainer${trackId} .playlist-title`);
+            
+            if (headerTitle) {
+                headerTitle.innerHTML = `🎼 Playlist (${playlists[trackId].length} músicas)`;
+            }
+            
+            if (!container) return;
+            
+            if (playlists[trackId].length === 0) {
+                container.innerHTML = '<div class="empty-playlist">Nenhuma música na playlist</div>';
+                return;
+            }
+            
+            let html = '';
+            if (playlists[trackId].length > 0) {
+                html += `<div style="padding: 5px 10px; text-align: right;">
+                            <button class="clear-playlist" onclick="clearPlaylist(${trackId})">🗑️ Limpar tudo</button>
+                         </div>`;
+            }
+            
+            playlists[trackId].forEach((track, index) => {
+                html += `
+                    <div class="playlist-item" onclick="playPlaylistItem(${trackId}, ${index})">
+                        <span class="playlist-item-name">${escapeHtml(track.name)}</span>
+                        <button class="playlist-item-remove" onclick="event.stopPropagation(); removeFromPlaylist(${trackId}, ${index})">✕</button>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            // Restaurar destaque
+            const audio = document.getElementById(`audio${trackId}`);
+            const currentIndex = audio?.dataset?.currentIndex;
+            if (currentIndex >= 0) {
+                highlightPlaylistItem(trackId, parseInt(currentIndex));
+            }
+        }
+
+        function playPlaylistItem(trackId, index) {
+            loadPlaylistTrack(trackId, index);
+            const audio = document.getElementById(`audio${trackId}`);
+            audio.play();
+            const btn = document.getElementById(`playPauseBtn${trackId}`);
+            if (btn) {
+                btn.innerHTML = '⏸ Pause';
+                btn.style.background = '#ff4757';
+            }
+        }
+
+        function onTrackEnded(trackId) {
+            const audio = document.getElementById(`audio${trackId}`);
+            
+            if (audio.loop) {
+                audio.currentTime = 0;
+                audio.play();
+                return;
+            }
+            
+            // Avançar para próxima música
+            const currentIndex = parseInt(audio.dataset.currentIndex);
+            if (!isNaN(currentIndex) && playlists[trackId] && currentIndex + 1 < playlists[trackId].length) {
+                loadPlaylistTrack(trackId, currentIndex + 1);
+                audio.play();
+            } else {
+                const btn = document.getElementById(`playPauseBtn${trackId}`);
+                if (btn) {
+                    btn.innerHTML = '▶ Play';
+                    btn.style.background = 'rgba(102,126,234,0.8)';
+                }
+                showNotification(`Faixa ${trackId}: Playlist finalizada`);
+            }
+        }
+
+        function togglePlaylist(trackId) {
+            playlistStates[trackId] = !playlistStates[trackId];
+            const itemsDiv = document.getElementById(`playlistItems${trackId}`);
+            const toggleIcon = document.getElementById(`playlistToggle${trackId}`);
+            
+            if (playlistStates[trackId]) {
+                itemsDiv.classList.remove('collapsed');
+                if (toggleIcon) toggleIcon.innerHTML = '▼';
+            } else {
+                itemsDiv.classList.add('collapsed');
+                if (toggleIcon) toggleIcon.innerHTML = '▶';
+            }
+        }
+
+        function playPause(id) {
+            const audio = document.getElementById(`audio${id}`);
+            const btn = document.getElementById(`playPauseBtn${id}`);
+            
+            if (!audio.src && playlists[id] && playlists[id].length > 0) {
+                loadPlaylistTrack(id, 0);
+                audio.play();
+                btn.innerHTML = '⏸ Pause';
+                btn.style.background = '#ff4757';
+            } else if (audio.paused) {
+                audio.play();
+                btn.innerHTML = '⏸ Pause';
+                btn.style.background = '#ff4757';
+            } else {
+                audio.pause();
+                btn.innerHTML = '▶ Play';
+                btn.style.background = 'rgba(102,126,234,0.8)';
+            }
+        }
+
+        function stopAudio(id) {
+            const audio = document.getElementById(`audio${id}`);
+            const btn = document.getElementById(`playPauseBtn${id}`);
+            
+            audio.pause();
+            audio.currentTime = 0;
+            btn.innerHTML = '▶ Play';
+            btn.style.background = 'rgba(102,126,234,0.8)';
+            
+            updateProgress(id);
+        }
+
+        function nextTrack(id) {
+            const audio = document.getElementById(`audio${id}`);
+            const currentIndex = parseInt(audio.dataset.currentIndex);
+            
+            if (!isNaN(currentIndex) && playlists[id] && currentIndex + 1 < playlists[id].length) {
+                loadPlaylistTrack(id, currentIndex + 1);
+                if (!audio.paused) {
+                    audio.play();
+                }
+            } else {
+                showNotification(`Faixa ${id}: Última música da playlist`);
+            }
+        }
+
+        function prevTrack(id) {
+            const audio = document.getElementById(`audio${id}`);
+            const currentIndex = parseInt(audio.dataset.currentIndex);
+            
+            if (!isNaN(currentIndex) && currentIndex > 0) {
+                loadPlaylistTrack(id, currentIndex - 1);
+                if (!audio.paused) {
+                    audio.play();
+                }
+            } else if (currentIndex === 0) {
+                audio.currentTime = 0;
+                if (!audio.paused) {
+                    audio.play();
+                }
+            } else {
+                showNotification(`Faixa ${id}: Primeira música da playlist`);
+            }
+        }
+
+        function toggleLoop(id) {
+            const audio = document.getElementById(`audio${id}`);
+            const loopBtn = document.getElementById(`loopBtn${id}`);
+            
+            audio.loop = !audio.loop;
+            
+            if (audio.loop) {
+                loopBtn.classList.add('loop-active');
+                loopBtn.style.background = '#ff4757';
+                showNotification(`Faixa ${id}: Repetição da música atual ativada`);
+            } else {
+                loopBtn.classList.remove('loop-active');
+                loopBtn.style.background = 'rgba(102,126,234,0.8)';
+                showNotification(`Faixa ${id}: Repetição da música atual desativada`);
+            }
+        }
+
+        function setVolume(id, value) {
+            const audio = document.getElementById(`audio${id}`);
+            audio.volume = value;
+            document.getElementById(`volumeValue${id}`).innerText = Math.round(value * 100);
+        }
+
+        function updateProgress(id) {
+            const audio = document.getElementById(`audio${id}`);
+            if (audio.duration) {
+                const progress = (audio.currentTime / audio.duration) * 100;
+                const progressFill = document.getElementById(`progress${id}`);
+                if (progressFill) {
+                    progressFill.style.width = `${progress}%`;
+                }
+                document.getElementById(`currentTime${id}`).innerText = formatTime(audio.currentTime);
+            }
+        }
+
+        function seek(event, id) {
+            const audio = document.getElementById(`audio${id}`);
+            const progressBar = event.currentTarget;
+            const rect = progressBar.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const width = rect.width;
+            const percentage = x / width;
+            
+            if (audio.duration) {
+                audio.currentTime = percentage * audio.duration;
+                updateProgress(id);
+            }
+        }
+
+        function onPlay(id) {
+            const trackDiv = document.getElementById(`track${id}`);
+            trackDiv.style.border = '2px solid #667eea';
+        }
+
+        function onPause(id) {
+            const trackDiv = document.getElementById(`track${id}`);
+            trackDiv.style.border = '1px solid rgba(255,255,255,0.1)';
+        }
+
+        function removeTrack(id) {
+            if (confirm(`Tem certeza que deseja remover a Faixa ${id}?`)) {
+                if (playlists[id]) {
+                    playlists[id].forEach(track => {
+                        if (track.url) URL.revokeObjectURL(track.url);
+                    });
+                    delete playlists[id];
+                }
+                
+                const audio = document.getElementById(`audio${id}`);
+                if (audio) {
+                    audio.pause();
+                    audio.src = '';
+                }
+                
+                const trackDiv = document.getElementById(`track${id}`);
+                if (trackDiv) {
+                    trackDiv.remove();
+                }
+                
+                showNotification(`Faixa ${id} removida`);
+            }
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.background = 'rgba(0,0,0,0.8)';
+            notification.style.color = 'white';
+            notification.style.padding = '10px 20px';
+            notification.style.borderRadius = '10px';
+            notification.style.zIndex = '1000';
+            notification.style.animation = 'slideIn 0.3s ease-out';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Adicionar primeira faixa
+        addTrack();
+    </script>
+</body>
+</html>
